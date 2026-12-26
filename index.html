@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07100b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SC Arcade">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>SC Arcade</title>
+<style>
+:root{--bg:#070b09;--panel:#101713;--panel2:#17221b;--green:#00e701;--green2:#00b83d;--text:#f4f7f4;--muted:#91a096;--line:#26352b;--red:#f35c67}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100%;overscroll-behavior:none}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:1180px;margin:auto;min-height:100dvh;padding-bottom:78px}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#070b09f2;backdrop-filter:blur(16px);z-index:5}
+.brand{font-weight:950;letter-spacing:-1px;font-size:21px}.brand b{color:var(--green)}.balance{background:#142219;border:1px solid #285234;border-radius:12px;padding:8px 12px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+main{padding:18px 14px}.hero{background:linear-gradient(115deg,#112319,#0d1510 65%,#102b17);border:1px solid #24452d;border-radius:18px;padding:20px;margin-bottom:22px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#00e70112;right:-40px;top:-65px;filter:blur(5px)}
+.eyebrow{color:var(--green);font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}.hero h1{font-size:clamp(25px,6vw,38px);line-height:1.05;margin:8px 0}.hero p{color:#b4c1b8;margin:0;max-width:560px;font-size:14px}
+.hero-actions{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+.btn{background:var(--green);color:#061006;font-weight:900;padding:11px 15px;border-radius:10px}.btn.secondary{background:#1b2b20;color:#d9e8dc;border:1px solid #344d3a}.btn:disabled{opacity:.45;cursor:not-allowed}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}.section-head h2{font-size:17px;margin:0}.section-head span{font-size:12px;color:var(--muted)}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.game-card{background:linear-gradient(145deg,#17221b,#101713);border:1px solid var(--line);border-radius:15px;padding:14px;text-align:left;color:var(--text);min-height:120px;transition:.15s}
+.game-card:active{transform:scale(.98);border-color:var(--green)}
+.game-icon{font-size:29px;margin-bottom:9px}.game-card strong{display:block;font-size:14px}.game-card small{color:var(--muted);font-size:11px}
+.notice{color:var(--muted);font-size:11px;line-height:1.5;margin:18px 3px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#0a100cf5;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:8;padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+.bottom-inner{width:min(600px,100%);display:flex;justify-content:space-around}.nav{background:none;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 14px}.nav i{font-style:normal;font-size:18px}.nav.active{color:var(--green)}
+.view{display:none}.view.active{display:block}
+.game-top{display:flex;align-items:center;gap:10px;margin-bottom:16px}.back{background:#17221b;color:#e8f1ea;border:1px solid var(--line);border-radius:9px;padding:8px 11px}.game-title{font-size:22px;font-weight:900}
+.playbox{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
+.playbox h3{margin:0 0 12px;font-size:14px}.field-label{display:block;color:var(--muted);font-size:11px;font-weight:800;margin:10px 0 6px}
+input[type=number],input[type=text]{width:100%;background:#080e0a;color:white;border:1px solid #304136;border-radius:9px;padding:12px;outline:none}
+input:focus{border-color:var(--green)}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+.quick{display:flex;gap:6px;margin-top:7px}.quick button{flex:1;background:#1a281e;color:#b9c9bd;border-radius:7px;padding:7px;font-size:11px}
+.result{min-height:100px;border-radius:13px;background:#0a100c;border:1px dashed #304337;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;margin:12px 0;font-size:17px;font-weight:850}
+.result.win{color:var(--green);border-color:#168c37}.result.lose{color:#ff737b;border-color:#873b42}
+.muted{color:var(--muted);font-size:12px}.pills{display:flex;gap:7px;flex-wrap:wrap}.pill{padding:8px 11px;border-radius:99px;background:#1a281e;color:#b9c9bd;font-size:12px}.pill.selected{background:#174d26;color:#b8ffc1;border:1px solid #1b9d3d}
+.grid-mines{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:14px 0}.tile{aspect-ratio:1;border-radius:9px;background:#24372a;color:#d9e7dc;font-size:20px;font-weight:900}.tile.open-safe{background:#165b2a;color:#a8ffb4}.tile.open-bomb{background:#62242a}
+.slots{display:flex;justify-content:center;gap:8px;margin:18px 0}.reel{width:26%;max-width:100px;height:75px;border-radius:12px;background:#202d23;border:1px solid #3b5140;display:grid;place-items:center;font-size:39px}
+.wheel{width:190px;height:190px;border-radius:50%;margin:12px auto;background:conic-gradient(#18833a 0 9%,#141b16 9% 18%,#b52e35 18% 27%,#141b16 27% 36%,#18833a 36% 45%,#141b16 45% 54%,#b52e35 54% 63%,#141b16 63% 72%,#18833a 72% 81%,#141b16 81% 90%,#b52e35 90%);border:7px solid #c1a65d;display:grid;place-items:center;font-size:28px}
+@media(min-width:650px){main{padding:24px}.games{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{padding:28px}.game-card{min-height:140px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">SC <b>ARCADE</b></div><div style="display:flex;align-items:center;gap:8px"><button class="back" style="padding:8px 9px;font-size:11px" onclick="openOwner()">OWNER</button><div class="balance">🟢 <span id="balance">1,000.00</span> SC</div></div></header>
+<main>
+<section id="lobby" class="view active">
+<div class="hero"><div class="eyebrow">Demo play • virtual credits only</div><h1>Play for fun.<br><span style="color:var(--green)">Keep it virtual.</span></h1><p>Explore original arcade-style games with free SC demo credits. No cash value, purchases, or withdrawals.</p><div class="hero-actions"><button class="btn" onclick="dailyBonus()">Claim +250 SC</button><button class="btn secondary" onclick="showInstall()">Add to Home Screen</button></div></div>
+<div class="section-head"><h2>All games</h2><span>7 games · demo mode</span></div>
+<div class="games">
+<button class="game-card" onclick="openGame('slots')"><div class="game-icon">🎰</div><strong>Neon Slots</strong><small>Spin the reels</small></button>
+<button class="game-card" onclick="openGame('dice')"><div class="game-icon">🎲</div><strong>High / Low Dice</strong><small>Pick a target</small></button>
+<button class="game-card" onclick="openGame('mines')"><div class="game-icon">💎</div><strong>Gemfield</strong><small>Find gems, avoid traps</small></button>
+<button class="game-card" onclick="openGame('plinko')"><div class="game-icon">🔻</div><strong>Plinko</strong><small>Drop a ball</small></button>
+<button class="game-card" onclick="openGame('blackjack')"><div class="game-icon">🃏</div><strong>Blackjack</strong><small>Beat the dealer</small></button>
+<button class="game-card" onclick="openGame('roulette')"><div class="game-icon">🎡</div><strong>Roulette</strong><small>Pick a color</small></button>
+<button class="game-card" onclick="openGame('crash')"><div class="game-icon">🚀</div><strong>Orbit</strong><small>Cash out before the pop</small></button>
+<button class="game-card" onclick="openGame('keno')"><div class="game-icon">🔢</div><strong>Keno</strong><small>Pick lucky numbers</small></button>
+<button class="game-card" onclick="openGame('hilo')"><div class="game-icon">⬆️</div><strong>Card Climb</strong><small>Higher or lower</small></button>
+<button class="game-card" onclick="openGame('baccarat')"><div class="game-icon">♣️</div><strong>Baccarat</strong><small>Player or banker</small></button>
+</div>
+<p class="notice">SC in this demo means simulated credits only. Credits have no monetary value and cannot be bought, sold, transferred, or redeemed. Outcomes are random entertainment simulations.</p>
+</section>
+<section id="game" class="view">
+<div class="game-top"><button class="back" onclick="goLobby()">← Lobby</button><div class="game-title" id="gameTitle">Game</div></div>
+<div id="gameBody"></div>
+</section>
+</main>
+<nav class="bottom"><div class="bottom-inner"><button class="nav active" id="navLobby" onclick="goLobby()"><i>⌂</i>Lobby</button><button class="nav" onclick="showStats()"><i>▤</i>Stats</button><button class="nav" onclick="dailyBonus()"><i>＋</i>Free SC</button></div></nav>
+</div>
+
+<div id="ownerModal" style="display:none;position:fixed;inset:0;background:#000b;z-index:20;padding:18px;overflow:auto">
+ <div style="max-width:520px;margin:8vh auto;background:#101713;border:1px solid #2c4933;border-radius:18px;padding:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">🔐 Owner Control</h2><button class="back" onclick="closeOwner()">Close ✕</button></div>
+  <p class="muted">Local demo controls. This menu is not protected by secure authentication.</p>
+  <div class="playbox">
+   <h3>Current balance</h3><div style="font-size:27px;font-weight:900;color:var(--green)"><span id="ownerBalance">1,000.00</span> SC</div>
+   <label class="field-label">Add demo SC</label>
+   <div class="quick"><button onclick="ownerAdd(100)">+100</button><button onclick="ownerAdd(500)">+500</button><button onclick="ownerAdd(1000)">+1,000</button><button onclick="ownerAdd(10000)">+10,000</button></div>
+   <label class="field-label">Custom amount</label><div class="row"><input id="ownerAmount" type="number" min="1" max="100000000" placeholder="Enter SC amount"><button class="btn" onclick="ownerCustom()">ADD SC</button></div>
+   <label class="field-label">Set exact balance</label><div class="row"><input id="ownerSet" type="number" min="0" max="100000000" placeholder="New balance"><button class="btn secondary" onclick="ownerSetBalance()">SET</button></div>
+   <button class="btn secondary" style="width:100%;margin-top:12px" onclick="ownerReset()">RESET TO 1,000 SC</button>
+  </div>
+  <p class="notice">Anyone who can open this browser page can access Owner Mode. The balance is held locally in the page and resets on refresh.</p>
+ </div>
+</div>
+
+<script>
+let balance=1000, game='', stats={plays:0,wins:0,net:0}, minesState=null, blackjackState=null;
+const $=id=>document.getElementById(id);
+function fmt(n){return Math.max(0,n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function paint(){ $('balance').textContent=fmt(balance); if($('ownerBalance'))$('ownerBalance').textContent=fmt(balance); }
+function amount(){let n=Number($('bet')?.value||10);return Number.isFinite(n)?Math.max(1,Math.min(5000,n)):10}
+function betUI(){return `<label class="field-label">Bet amount (SC)</label><input id="bet" type="number" min="1" max="5000" step="1" value="10"><div class="quick"><button onclick="setBet(5)">5</button><button onclick="setBet(10)">10</button><button onclick="setBet(25)">25</button><button onclick="setBet(50)">50</button><button onclick="setBet('half')">½ balance</button></div>`}
+function setBet(v){let el=$('bet');if(el)el.value=v==='half'?Math.max(1,Math.floor(balance/2)):v}
+function spend(n){if(n>balance){alert('Not enough demo SC. Claim the free bonus from the lobby.');return false}balance-=n;stats.net-=n;stats.plays++;paint();return true}
+function win(n){balance+=n;stats.net+=n;stats.wins++;paint()}
+function result(msg,cls=''){let el=$('result');if(el){el.className='result '+cls;el.innerHTML=msg}}
+function goLobby(){$('lobby').classList.add('active');$('game').classList.remove('active');$('navLobby').classList.add('active')}
+function openGame(g){game=g;$('lobby').classList.remove('active');$('game').classList.add('active');$('navLobby').classList.remove('active');renderGame()}
+function showInstall(){alert('On iPhone: open this site in Safari → tap Share → Add to Home Screen → Add. Host these files on an HTTPS website first.')}
+function dailyBonus(){balance+=250;paint();alert('250 free demo SC added!');}
+function showStats(){alert(`Demo stats\\nPlays: ${stats.plays}\\nWins: ${stats.wins}\\nNet: ${stats.net.toFixed(2)} SC\\nBalance: ${balance.toFixed(2)} SC`)}
+function renderGame(){
+const titles={slots:'Neon Slots',dice:'High / Low Dice',mines:'Gemfield',plinko:'Plinko',blackjack:'Blackjack',roulette:'Roulette',crash:'Orbit',keno:'Keno',hilo:'Card Climb',baccarat:'Baccarat'};
+$('gameTitle').textContent=titles[game];
+let body='';
+if(game==='slots')body=`<div class="playbox">${betUI()}<div class="slots"><div class="reel" id="r1">🍒</div><div class="reel" id="r2">⭐</div><div class="reel" id="r3">🍋</div></div><button class="btn" style="width:100%" onclick="spinSlots()">SPIN</button><div id="result" class="result">Match symbols to win · 3 matching pays 5×</div></div>`;
+if(game==='dice')body=`<div class="playbox">${betUI()}<label class="field-label">Choose your target</label><div class="pills" id="targets">${[30,40,50,60,70].map(x=>`<button class="pill ${x===50?'selected':''}" onclick="pickTarget(${x},this)">${x}%</button>`).join('')}</div><div class="result" id="result">Roll under your target to win.</div><button class="btn" style="width:100%" onclick="rollDice()">ROLL DICE</button></div>`;
+if(game==='mines')body=`<div class="playbox">${betUI()}<label class="field-label">Trap count</label><div class="pills" id="mineCounts">${[3,5,8,12].map(x=>`<button class="pill ${x===5?'selected':''}" onclick="pickMines(${x},this)">${x} traps</button>`).join('')}</div><div class="muted" style="margin-top:8px">Start a round, reveal gems, then collect your growing multiplier.</div><div class="grid-mines" id="mineGrid"></div><div class="row"><button class="btn" id="mineStart" onclick="startMines()">START</button><button class="btn secondary" id="mineCash" onclick="cashMines()" disabled>COLLECT</button></div><div id="result" class="result">Avoid the traps.</div></div>`;
+if(game==='plinko')body=`<div class="playbox">${betUI()}<label class="field-label">Risk</label><div class="pills" id="risk"><button class="pill selected" onclick="pickRisk('low',this)">Low</button><button class="pill" onclick="pickRisk('medium',this)">Medium</button><button class="pill" onclick="pickRisk('high',this)">High</button></div><div class="result" id="result">Drop a ball and see where it lands.</div><button class="btn" style="width:100%" onclick="dropPlinko()">DROP BALL</button></div>`;
+if(game==='blackjack')body=`<div class="playbox">${betUI()}<div class="result" id="bjCards">Your hand and dealer hand appear here.</div><div class="row"><button class="btn" onclick="startBJ()">DEAL</button><button class="btn secondary" id="bjHit" onclick="hitBJ()" disabled>HIT</button><button class="btn secondary" id="bjStand" onclick="standBJ()" disabled>STAND</button></div><div id="result" class="result">Blackjack pays 2.5× total return.</div></div>`;
+if(game==='roulette')body=`<div class="playbox">${betUI()}<label class="field-label">Choose a color</label><div class="pills" id="colors"><button class="pill selected" onclick="pickColor('green',this)">🟢 Green · 14×</button><button class="pill" onclick="pickColor('red',this)">🔴 Red · 2×</button><button class="pill" onclick="pickColor('black',this)">⚫ Black · 2×</button></div><div class="wheel" id="wheel">🎡</div><button class="btn" style="width:100%" onclick="spinRoulette()">SPIN WHEEL</button><div id="result" class="result">Place your color pick.</div></div>`;
+if(game==='crash')body=`<div class="playbox">${betUI()}<div class="result" id="crashDisplay">🚀 Ready for launch</div><div class="row"><button class="btn" id="launch" onclick="launchCrash()">LAUNCH</button><button class="btn secondary" id="cashout" onclick="cashCrash()" disabled>CASH OUT</button></div><div id="result" class="result">Multiplier climbs until the round pops.</div></div>`;
+
+if(game==='keno')body=`<div class="playbox">${betUI()}<div class="muted">Choose 4 numbers. The game draws 10 from 1–40.</div><div class="grid-mines" id="kenoGrid">${Array.from({length:40},(_,i)=>`<button class="tile" id="k${i+1}" onclick="toggleKeno(${i+1})">${i+1}</button>`).join('')}</div><button class="btn" style="width:100%" onclick="playKeno()">DRAW KENO</button><div id="result" class="result">Choose exactly 4 numbers.</div></div>`;
+if(game==='hilo')body=`<div class="playbox">${betUI()}<div class="result" id="hiloCards">🂠 Start a round to draw a card.</div><div class="row"><button class="btn" onclick="startHiLo()">DEAL</button><button class="btn secondary" id="hiloHigh" onclick="guessHiLo('high')" disabled>HIGHER</button><button class="btn secondary" id="hiloLow" onclick="guessHiLo('low')" disabled>LOWER</button></div><div id="result" class="result">Guess the next card.</div></div>`;
+if(game==='baccarat')body=`<div class="playbox">${betUI()}<label class="field-label">Choose your side</label><div class="pills" id="bacSide"><button class="pill selected" onclick="pickBac('player',this)">Player</button><button class="pill" onclick="pickBac('banker',this)">Banker</button><button class="pill" onclick="pickBac('tie',this)">Tie · 8×</button></div><div class="result" id="bacCards">🃏 Player vs Banker</div><button class="btn" style="width:100%" onclick="playBaccarat()">DEAL HAND</button><div id="result" class="result">Closest to 9 wins.</div></div>`;
+
+$('gameBody').innerHTML=body;
+}
+let target=50,trapCount=5,mineRound=null,risk='low',bjDeck=[],bjBet=0,bjDone=true,chosenColor='green',crashRound=null,crashTimer=null;
+function pickTarget(x,b){target=x;document.querySelectorAll('#targets .pill').forEach(e=>e.classList.remove('selected'));b.classList.add('selected')}
+function spinSlots(){let b=amount();if(!spend(b))return;let sy=['🍒','🍋','⭐','🔔','🍀','💎'];let a=[0,0,0].map(()=>sy[Math.floor(Math.random()*sy.length)]);['r1','r2','r3'].forEach((id,i)=>$(id).textContent=a[i]);let mult=a.every(x=>x===a[0])?5:(new Set(a).size===2?1.5:0);if(mult){let p=b*mult;win(p);result(`🎉 ${a.join(' ')}<br>Returned ${p.toFixed(2)} SC (${mult}×)`, 'win')}else result(`${a.join(' ')}<br>No match this time.`,'lose')}
+function rollDice(){let b=amount();if(!spend(b))return;let n=Math.floor(Math.random()*100)+1;let mult=99/target;if(n<=target){let p=b*mult;win(p);result(`🎲 Rolled ${n} · You win ${p.toFixed(2)} SC<br>${mult.toFixed(2)}× return`,'win')}else result(`🎲 Rolled ${n} · Better luck next time.`,'lose')}
+function pickMines(x,b){trapCount=x;document.querySelectorAll('#mineCounts .pill').forEach(e=>e.classList.remove('selected'));b.classList.add('selected')}
+function startMines(){let b=amount();if(!spend(b))return;let traps=new Set();while(traps.size<trapCount)traps.add(Math.floor(Math.random()*25));mineRound={bet:b,traps,opened:new Set(),over:false};$('mineGrid').innerHTML=Array.from({length:25},(_,i)=>`<button class="tile" id="tile${i}" onclick="revealMine(${i})">?</button>`).join('');$('mineCash').disabled=true;result('Round started. Find gems and collect when ready.')}
+function revealMine(i){let m=mineRound;if(!m||m.over||m.opened.has(i))return;m.opened.add(i);let el=$('tile'+i);if(m.traps.has(i)){el.textContent='💣';el.classList.add('open-bomb');m.over=true;m.traps.forEach(x=>{let t=$('tile'+x);if(t)t.textContent='💣'});$('mineCash').disabled=true;result('💥 Trap found. Round over.','lose')}else{el.textContent='💎';el.classList.add('open-safe');$('mineCash').disabled=false;let mult=Math.pow(1.13,m.opened.size);result(`💎 Gem found · ${mult.toFixed(2)}× potential return`,'win')}}
+function cashMines(){let m=mineRound;if(!m||m.over||!m.opened.size)return;let p=m.bet*Math.pow(1.13,m.opened.size);win(p);m.over=true;$('mineCash').disabled=true;result(`Collected ${p.toFixed(2)} SC · ${Math.pow(1.13,m.opened.size).toFixed(2)}×`,'win')}
+function pickRisk(x,b){risk=x;document.querySelectorAll('#risk .pill').forEach(e=>e.classList.remove('selected'));b.classList.add('selected')}
+function dropPlinko(){let b=amount();if(!spend(b))return;let choices={low:[.5,.8,1,1.2,1.5,2],medium:[.2,.5,1,2,3,5],high:[0,0.2,.5,2,5,10]};let arr=choices[risk],m=arr[Math.floor(Math.random()*arr.length)];if(m){let p=b*m;win(p);result(`🔻 Ball landed · ${m.toFixed(2)}×<br>${p.toFixed(2)} SC returned`,m>=1?'win':'')}else result('🔻 Ball landed in a 0× slot.','lose')}
+function deck(){let d=[];for(let s of ['♠','♥','♦','♣'])for(let v=1;v<=13;v++)d.push({v,s});return d.sort(()=>Math.random()-.5)}
+function card(c){return c.v===1?'A':c.v>10?({11:'J',12:'Q',13:'K'}[c.v]):c.v}
+function score(hand){let n=hand.reduce((a,c)=>a+(c.v>10?10:c.v===1?11:c.v),0),aces=hand.filter(c=>c.v===1).length;while(n>21&&aces-- >0)n-=10;return n}
+function showBJ(){let h=hand=>hand.map(c=>`${card(c)}${c.s}`).join('  ');$('bjCards').innerHTML=`<div>You: <b>${h(blackjackState.you)}</b> (${score(blackjackState.you)})<br><br>Dealer: <b>${h(blackjackState.dealer)}</b> (${score(blackjackState.dealer)})</div>`}
+function startBJ(){if(!bjDone)return;let b=amount();if(!spend(b))return;bjBet=b;bjDeck=deck();blackjackState={you:[bjDeck.pop(),bjDeck.pop()],dealer:[bjDeck.pop(),bjDeck.pop()]};bjDone=false;$('bjHit').disabled=false;$('bjStand').disabled=false;showBJ();if(score(blackjackState.you)===21)standBJ()}
+function hitBJ(){if(bjDone)return;blackjackState.you.push(bjDeck.pop());showBJ();if(score(blackjackState.you)>21)finishBJ()}
+function standBJ(){if(bjDone)return;while(score(blackjackState.dealer)<17)blackjackState.dealer.push(bjDeck.pop());showBJ();finishBJ()}
+function finishBJ(){let a=score(blackjackState.you),d=score(blackjackState.dealer);bjDone=true;$('bjHit').disabled=true;$('bjStand').disabled=true;if(a>21){result('Bust! Dealer wins.','lose')}else if(d>21||a>d){let m=a===21&&blackjackState.you.length===2?2.5:2;win(bjBet*m);result(`You win · ${ (bjBet*m).toFixed(2)} SC returned (${m}×)`,'win')}else if(a===d){win(bjBet);result('Push · Your bet was returned.')}else result('Dealer wins this hand.','lose')}
+function pickColor(c,b){chosenColor=c;document.querySelectorAll('#colors .pill').forEach(e=>e.classList.remove('selected'));b.classList.add('selected')}
+function spinRoulette(){let b=amount();if(!spend(b))return;let n=Math.floor(Math.random()*37),c=n===0?'green':n%2?'red':'black';$('wheel').textContent=n;let m=chosenColor===c?(c==='green'?14:2):0;if(m){win(b*m);result(`Pocket ${n} · ${c} · Won ${(b*m).toFixed(2)} SC`,'win')}else result(`Pocket ${n} · ${c} · No win this spin.`,'lose')}
+function launchCrash(){let b=amount();if(!spend(b))return;let pop=1+Math.random()*5;crashRound={bet:b,m:1,pop,done:false};$('launch').disabled=true;$('cashout').disabled=false;let start=Date.now();crashTimer=setInterval(()=>{if(!crashRound||crashRound.done)return;let t=(Date.now()-start)/1000;crashRound.m=Math.exp(t*.22);$('crashDisplay').textContent='🚀 '+crashRound.m.toFixed(2)+'×';if(crashRound.m>=crashRound.pop){clearInterval(crashTimer);crashRound.done=true;$('cashout').disabled=true;$('launch').disabled=false;result(`💥 Popped at ${crashRound.pop.toFixed(2)}×. Round lost.`,'lose')}},80)}
+function cashCrash(){if(!crashRound||crashRound.done)return;clearInterval(crashTimer);crashRound.done=true;let p=crashRound.bet*crashRound.m;win(p);$('cashout').disabled=true;$('launch').disabled=false;result(`Cashed out at ${crashRound.m.toFixed(2)}× · ${p.toFixed(2)} SC returned`,'win')}
+
+let kenoPicks=new Set(),hiloCurrent=null,bacChoice='player';
+function openOwner(){ $('ownerModal').style.display='block';$('ownerBalance').textContent=fmt(balance); }
+function closeOwner(){ $('ownerModal').style.display='none'; }
+function ownerAdd(n){balance+=n;paint();$('ownerBalance').textContent=fmt(balance);}
+function ownerCustom(){let n=Number($('ownerAmount').value);if(!Number.isFinite(n)||n<=0||n>100000000){alert('Enter a valid positive amount.');return;}ownerAdd(n);$('ownerAmount').value='';}
+function ownerSetBalance(){let n=Number($('ownerSet').value);if(!Number.isFinite(n)||n<0||n>100000000){alert('Enter a valid balance.');return;}balance=n;paint();$('ownerBalance').textContent=fmt(balance);$('ownerSet').value='';}
+function ownerReset(){if(!confirm('Reset your balance to 1,000 SC?'))return;balance=1000;paint();$('ownerBalance').textContent=fmt(balance);}
+function toggleKeno(n){let el=$('k'+n);if(kenoPicks.has(n)){kenoPicks.delete(n);el.classList.remove('open-safe')}else if(kenoPicks.size<4){kenoPicks.add(n);el.classList.add('open-safe')}result(`${kenoPicks.size}/4 numbers selected.`)}
+function playKeno(){let b=amount();if(kenoPicks.size!==4){result('Choose exactly 4 numbers first.');return}if(!spend(b))return;let draw=new Set();while(draw.size<10)draw.add(1+Math.floor(Math.random()*40));let hits=[...kenoPicks].filter(x=>draw.has(x)).length;let mult=[0,0,1,3,12][hits];if(mult){win(b*mult);result(`Draw: ${[...draw].sort((a,b)=>a-b).join(', ')}<br>${hits} hits · ${mult}× · ${(b*mult).toFixed(2)} SC returned`,'win')}else result(`Draw: ${[...draw].sort((a,b)=>a-b).join(', ')}<br>${hits} hits · No return.`,'lose');kenoPicks.clear();document.querySelectorAll('#kenoGrid .tile').forEach(e=>e.classList.remove('open-safe'))}
+function drawHiLoCard(){return {v:1+Math.floor(Math.random()*13),s:['♠','♥','♦','♣'][Math.floor(Math.random()*4)]}}
+function hiLoName(c){return c.v===1?'A':c.v>10?({11:'J',12:'Q',13:'K'}[c.v]):c.v}
+function startHiLo(){let b=amount();if(!spend(b))return;hiloCurrent={bet:b,card:drawHiLoCard(),steps:0};$('hiloCards').textContent=`${hiLoName(hiloCurrent.card)}${hiloCurrent.card.s}`;$('hiloHigh').disabled=false;$('hiloLow').disabled=false;result('Choose higher or lower.')}
+function guessHiLo(dir){if(!hiloCurrent)return;let next=drawHiLoCard(),old=hiloCurrent.card.v,now=next.v;let ok=dir==='high'?now>old:now<old;$('hiloCards').textContent=`${hiLoName(hiloCurrent.card)}${hiloCurrent.card.s} → ${hiLoName(next)}${next.s}`;if(ok){hiloCurrent.steps++;let mult=1.5**hiloCurrent.steps;hiloCurrent.card=next;result(`Correct! ${mult.toFixed(2)}× potential return. Press DEAL to collect.`,'win');$('hiloHigh').disabled=false;$('hiloLow').disabled=false}else{hiloCurrent=null;$('hiloHigh').disabled=true;$('hiloLow').disabled=true;result('Wrong guess. Round lost.','lose')}}
+function pickBac(x,b){bacChoice=x;document.querySelectorAll('#bacSide .pill').forEach(e=>e.classList.remove('selected'));b.classList.add('selected')}
+function baccaratTotal(){let v=1+Math.floor(Math.random()*13);return (v>9?0:v===1?1:v)%10}
+function playBaccarat(){let b=amount();if(!spend(b))return;let p=baccaratTotal(),d=baccaratTotal();$('bacCards').textContent=`Player ${p} · Banker ${d}`;let side=p===d?'tie':p>d?'player':'banker';let mult=side===bacChoice?(side==='tie'?8:side==='banker'?1.95:2):0;if(mult){win(b*mult);result(`${side.toUpperCase()} wins · ${(b*mult).toFixed(2)} SC returned`,'win')}else result(`${side.toUpperCase()} wins. No return.`,'lose')}
+
+paint();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+<script>
+// engine
+const SL={
+ comet:{name:'Candy Comet',icon:'🍬',tag:'Tumbling wins',cols:6,rows:5,sy:['🍬','🍭','🍩','🍇','🍓','🌠'],w:[24,22,19,15,12,8],pay:[.25,.4,.6,1,2,5],k:1.8128},
+ tomb:{name:'Dune Relics',icon:'🏺',tag:'Wilds + free spins',cols:5,rows:3,sy:['🪙','🏺','🐍','🦂','👁️','🌞'],w:[28,24,18,14,9,5],pay:[1,2,3,5,10,0],wild:5,free:8,k:1.2466},
+ reef:{name:'Reef Riches',icon:'🐙',tag:'10 lines + wilds',cols:5,rows:3,sy:['🐚','🦀','🐠','🐙','🦈','🔱'],w:[28,24,18,14,9,6],pay:[1,2,3,5,10,20],wild:5,k:1.7854}};
+const LINES=[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]];
+function pick(g){let r=Math.random()*g.w.reduce((a,b)=>a+b),i=0;while((r-=g.w[i])>0)i++;return i}
+function play(g){if(g.run)return g.run(g); // returns {frames:[{grid,note}],mult}
+ const fill=()=>Array.from({length:g.cols},()=>Array.from({length:g.rows},()=>pick(g)));
+ let frames=[],total=0;
+ if(g.cols===6){let grid=fill(),step=1;for(;;){let c=g.sy.map(()=>0);grid.flat().forEach(s=>c[s]++);let hit=c.map((n,i)=>n>=10?i:-1).filter(i=>i>=0),p=0;hit.forEach(i=>p+=g.pay[i]*(c[i]>=14?4:c[i]>=12?2:1)*step);total+=p*g.k;frames.push({grid,hit,note:p?`Tumble ×${step}`:''});if(!p)break;step++;grid=grid.map(col=>{let keep=col.filter(s=>!hit.includes(s));while(keep.length<g.rows)keep.unshift(pick(g));return keep})}}
+ else{let left=1,free=false;while(left--){let grid=fill(),p=0;LINES.forEach(l=>{let line=l.map((r,c)=>grid[c][r]),base=line.find(s=>s!==g.wild);if(base===undefined)base=g.wild;let n=0;while(n<5&&(line[n]===base||line[n]===g.wild))n++;if(n>=3)p+=(g.pay[base]||10)*[1,4,15][n-3]/10});total+=p*g.k*(free?2:1);let note=free?`Free spin · ${left} left · wins ×2`:'';if(g.free&&!free&&grid.flat().filter(s=>s===g.wild).length>=3){free=true;left=g.free;note=`🌞 ${g.free} FREE SPINS!`}frames.push({grid,hit:[],note})}}
+ return {frames,mult:total}}
+const around=(c,r)=>[[c+1,r],[c-1,r],[c,r+1],[c,r-1]];
+function runSun(g){let n=()=>pick(g),grid=Array.from({length:6},()=>Array.from({length:5},n)),gold=new Set(),frames=[],total=0;
+ for(let t=0;t<20;t++){let seen=new Set(),win=new Set(),p=0;
+  for(let c=0;c<6;c++)for(let r=0;r<5;r++){if(seen.has(c+','+r)||grid[c][r]===5)continue;let s=grid[c][r],q=[[c,r]],cl=[];seen.add(c+','+r);while(q.length){let [a,b]=q.pop();cl.push(a+','+b);around(a,b).forEach(([x,y])=>{if(grid[x]?.[y]===s&&!seen.has(x+','+y)){seen.add(x+','+y);q.push([x,y])}})}if(cl.length>=5){p+=g.pay[s]*(cl.length-4);cl.forEach(k=>win.add(k))}}
+  total+=p;frames.push({grid:grid.map(c=>[...c]),hit:[],gold:[...gold,...win],note:p?'Cluster win!':''});if(!win.size)break;win.forEach(k=>gold.add(k));
+  grid=grid.map((col,c)=>{let keep=col.filter((s,r)=>!win.has(c+','+r));while(keep.length<5)keep.unshift(n());return keep})}
+ if(gold.size&&grid.flat().includes(5)){let txt={};gold.forEach(k=>{let v=[.2,.5,1,2,5,25,100][[40,28,17,9,4.5,1.3,.2].reduce((a,w,i)=>(a.r-=w)<0&&a.i<0?{r:a.r,i}:a,{r:Math.random()*100,i:-1}).i];txt[k]=v+'×';total+=v});frames.push({grid,hit:[],gold:[...gold],txt,note:'☀️ Sunburst! Gold tiles reveal coins'})}
+ return {frames,mult:total*g.k}}
+function runJackal(g){let grid=Array.from({length:5},()=>Array.from({length:3},()=>pick(g))),txt={},mul={},p=0;
+ grid.forEach((col,c)=>col.forEach((s,r)=>{if(s===5){let m=[2,2,2,3,3,5,10][Math.random()*7|0];mul[c+','+r]=m;txt[c+','+r]='𓂀×'+m}}));
+ LINES.forEach(l=>{let line=l.map((r,c)=>grid[c][r]),base=line.find(s=>s!==5)??4,n=0,m=1;while(n<5&&(line[n]===base||line[n]===5)){m*=mul[n+','+l[n]]||1;n++}if(n>=3)p+=g.pay[base]*[1,4,15][n-3]/10*m});
+ return {frames:[{grid,hit:[],txt,note:''}],mult:p*g.k}}
+Object.assign(SL,{
+ sun:{name:'Sunstone Vault',icon:'☀️',tag:'Gold tiles + coins',cols:6,rows:5,sy:['🏺','🪲','🐫','🐈','👑','☀️'],w:[24,22,19,17,14,4],pay:[.2,.3,.4,.6,1],run:runSun,k:0.2998,info:'Clusters of 5+ turn tiles gold. A ☀️ left on screen reveals coins on them.'},
+ jackal:{name:"Jackal's Scales",icon:'⚖️',tag:'Multiplier wilds',cols:5,rows:3,sy:['🪶','📜','🗡️','🐊','⚖️','𓂀'],w:[28,24,18,14,10,5],pay:[1,2,3,6,12],run:runJackal,k:0.2673,info:'10 lines. 𓂀 is wild and its multipliers stack along a line.'}});
+if(typeof window!=='undefined'){
+let busy=false,slot=null;
+const css=document.createElement('style');css.textContent='.sgrid{display:grid;gap:5px;margin:14px 0}.sgrid div{aspect-ratio:1;border-radius:9px;background:#202d23;display:grid;place-items:center;font-size:clamp(22px,7vw,40px)}.sgrid .gold{background:#8a6a12;font-weight:900}.sgrid .hit{background:#1b7a33;box-shadow:0 0 10px #00e701}#cv{width:100%;background:#0a100c;border-radius:13px;margin:12px 0}';document.head.append(css);
+document.querySelector('.games').insertAdjacentHTML('afterbegin',Object.entries(SL).map(([k,g])=>`<button class="game-card" onclick="openGame('${k}')"><div class="game-icon">${g.icon}</div><strong>${g.name}</strong><small>${g.tag}</small></button>`).join(''));
+document.querySelector('.section-head span').textContent=document.querySelectorAll('.game-card').length+' games · demo mode';
+const draw=(g,f)=>{$('sg').innerHTML=Array.from({length:g.rows},(_,r)=>f.grid.map((c,i)=>{let k=i+','+r;return `<div class="${f.hit.includes(c[r])?'hit':''} ${f.gold?.includes(k)?'gold':''}">${f.txt?.[k]??g.sy[c[r]]}</div>`}).join('')).join('')};
+const base=renderGame;
+renderGame=function(){
+ const g=SL[game];
+ if(!g){base();if(game==='crash'){$('crashDisplay').insertAdjacentHTML('beforebegin','<canvas id="cv" width="600" height="300"></canvas>');if(crashRound&&!crashRound.done){$('launch').disabled=true;$('cashout').disabled=false}}return}
+ slot=game;$('gameTitle').textContent=g.name;
+ $('gameBody').innerHTML=`<div class="playbox"><div class="sgrid" id="sg" style="grid-template-columns:repeat(${g.cols},1fr)"></div>${betUI()}<button class="btn" id="sp" style="width:100%;margin-top:12px" onclick="spinNew()">SPIN</button><div id="result" class="result">${g.info?g.info:g.cols===6?'10+ matching anywhere pays. Winners tumble, multiplier rises.':'Match 3+ from the left on 10 lines. '+g.sy[5]+' is wild.'+(g.free?' 3+ anywhere gives free spins.':'')}</div></div>`;
+ draw(g,{grid:Array.from({length:g.cols},()=>Array.from({length:g.rows},()=>pick(g))),hit:[]});
+ $('sp').disabled=busy};
+window.spinNew=async function(){
+ if(busy)return;const id=slot,g=SL[id],b=amount();if(!spend(b))return;busy=true;$('sp').disabled=true;
+ const out=play(g),pay=b*out.mult;if(pay)win(pay); // credited up front so leaving never loses it
+ for(const f of out.frames){if(game!==id)break;draw(g,f);result(f.note||'Spinning…');await new Promise(r=>setTimeout(r,550))}
+ busy=false;if(game===id){$('sp').disabled=false;result(pay?`Returned ${pay.toFixed(2)} SC (${out.mult.toFixed(2)}×)`:'No win this spin.',pay>=b?'win':'lose')}};
+// mines: odds-based payouts
+const mm=m=>{let x=.97;for(let i=0;i<m.opened.size;i++)x*=(25-i)/(25-m.traps.size-i);return x};
+revealMine=function(i){let m=mineRound;if(!m||m.over||m.opened.has(i))return;let el=$('tile'+i);if(m.traps.has(i)){m.over=true;m.traps.forEach(x=>{$('tile'+x).textContent='💣'});el.classList.add('open-bomb');$('mineCash').disabled=true;$('mineStart').disabled=false;result('💥 Trap found. Round over.','lose');return}m.opened.add(i);el.textContent='💎';el.classList.add('open-safe');$('mineCash').disabled=false;result(`${mm(m).toFixed(2)}× · collect ${(m.bet*mm(m)).toFixed(2)} SC`,'win');if(m.opened.size===25-m.traps.size)cashMines()};
+const sm=startMines;startMines=function(){sm();if(mineRound&&!mineRound.over)$('mineStart').disabled=true};
+cashMines=function(){let m=mineRound;if(!m||m.over||!m.opened.size)return;let p=m.bet*mm(m);m.over=true;win(p);$('mineCash').disabled=true;$('mineStart').disabled=false;result(`Collected ${p.toFixed(2)} SC · ${mm(m).toFixed(2)}×`,'win')};
+const bm=renderGame;renderGame=function(){if(game==='mines')mineRound=mineRound&&!mineRound.over?mineRound:null;bm();if(game==='mines'&&mineRound){let m=mineRound;$('mineGrid').innerHTML=Array.from({length:25},(_,i)=>`<button class="tile ${m.opened.has(i)?'open-safe':''}" id="tile${i}" onclick="revealMine(${i})">${m.opened.has(i)?'💎':'?'}</button>`).join('');$('mineStart').disabled=true;$('mineCash').disabled=!m.opened.size}};
+// crash with live graph
+let past=[];
+function plot(t,m,dead){const c=$('cv');if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,600,300);x.strokeStyle=dead?'#f35c67':'#00e701';x.lineWidth=6;x.beginPath();let T=Math.max(t,6),M=Math.max(m,3);for(let i=0;i<=60;i++){let s=t*i/60,px=20+s/T*540,py=280-(Math.exp(s*.22)-1)/(M-1)*250;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();x.font='34px serif';if(game==='jet')plane(x,20+t/T*540,280-(m-1)/(M-1)*250,dead);else x.fillText(dead?'💥':'🚀',20+t/T*540-10,280-(m-1)/(M-1)*250);x.fillStyle='#91a096';x.font='20px sans-serif';x.fillText(past.map(p=>p.toFixed(2)+'×').join('  '),15,26);const d=$('crashDisplay');d.textContent=m.toFixed(2)+'×'}
+launchCrash=function(){if(crashRound&&!crashRound.done)return;let b=amount();if(!spend(b))return;const r=crashRound={g:game,bet:b,m:1,pop:Math.max(1,.97/(1-Math.random())),done:false};$('launch').disabled=true;$('cashout').disabled=false;result('In flight…');let start=Date.now();crashTimer=setInterval(()=>{let t=(Date.now()-start)/1000,m=Math.exp(t*.22),dead=m>=r.pop;r.m=Math.min(m,r.pop);if(dead){t=Math.log(r.pop)/.22;clearInterval(crashTimer);r.done=true;past=[r.pop,...past].slice(0,5)}if(game===r.g){plot(t,r.m,dead);if(dead){$('launch').disabled=false;$('cashout').disabled=true;result(`💥 Crashed at ${r.pop.toFixed(2)}×`,'lose')}}},60)};
+}
+</script>
+<style>
+:root{--bg:#12062b;--panel:#1e0d42;--panel2:#2a1458;--green:#21e6ff;--green2:#ff3ea5;--text:#fff4fb;--muted:#b9a3d9;--line:#47267a}
+body{background:linear-gradient(#12062b,#2b0b45 60%,#4a1248) fixed}
+header,.bottom{background:#170833ee}.brand b{color:#ff3ea5;text-shadow:0 0 12px #ff3ea5}
+.balance{background:#26104f;border-color:#21e6ff}.hero{background:linear-gradient(180deg,#3b1670,#c0327f 65%,#ff9a56);border:0}
+.hero:after{background:linear-gradient(#ffe27a,#ff5f9e);opacity:.85;filter:none;right:14px;top:14px;width:100px;height:100px}
+.hero>*{position:relative;z-index:1;text-shadow:0 2px 8px #12062b}.hero h1 span,.eyebrow{color:#8ff6ff!important}.hero p{color:#fff}
+.btn{background:linear-gradient(90deg,#ff3ea5,#ff8a5b);color:#fff;box-shadow:0 0 14px #ff3ea566}
+.btn.secondary,.back,.pill,.quick button,.tile{background:#31175f;color:#fff;border-color:#5a33a0}
+.pill.selected{background:#0d5d78;color:#fff;border-color:#21e6ff}
+.tile.open-safe,.sgrid .hit{background:#0e7c8c;color:#fff}.tile.open-bomb{background:#9c1f5c}
+.game-card{background:linear-gradient(160deg,#ff3ea5,#5b21b6);border:0;min-height:140px;text-align:center}
+.game-card:nth-child(3n+2){background:linear-gradient(160deg,#21c8ff,#3730a3)}.game-card:nth-child(3n){background:linear-gradient(160deg,#ff9a56,#b0206e)}
+.game-card small{color:#fff;opacity:.85}.game-icon{font-size:46px}
+.playbox,.result,.sgrid div,.reel,input[type=number],input[type=text],#cv{background:#1b0b3c;border-color:#47267a}
+.result.win{color:#8ff6ff;border-color:#21e6ff}.sgrid .gold{background:#a8761a}
+.cats{display:flex;gap:8px;margin-bottom:6px}
+</style>
+<script>
+(()=>{
+document.querySelector('meta[name=theme-color]').content='#12062b';
+window.plane=(x,px,py,dead)=>{x.save();x.translate(Math.min(px,555),Math.max(py,45));x.rotate(dead?.6:-.25);x.shadowColor='#21e6ff';x.shadowBlur=18;
+const poly=(c,p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.fill()};
+poly('#ff3ea5',[[-34,-4],[-46,-28],[-32,-28],[-18,-6]]);x.fillStyle=dead?'#888':'#fff';x.beginPath();x.ellipse(0,0,40,10,0,0,7);x.fill();
+poly('#21e6ff',[[-4,0],[12,0],[-16,28],[-28,28]]);x.restore()};
+const prev=renderGame;
+renderGame=function(){if(game!=='jet')return prev();game='crash';prev();game='jet';$('gameTitle').textContent='Sunset Flyer';$('crashDisplay').textContent='✈️ Ready for takeoff';$('launch').textContent='TAKE OFF';if(crashRound&&!crashRound.done){$('launch').disabled=true;$('cashout').disabled=false}};
+const grid=document.querySelector('.games');
+grid.insertAdjacentHTML('afterbegin',`<button class="game-card" onclick="openGame('jet')"><div class="game-icon">✈️</div><strong>Sunset Flyer</strong><small>Cash out before it flies off</small></button>`);
+const slots=['comet','tomb','reef','sun','jackal','slots'];
+grid.insertAdjacentHTML('beforebegin',`<div class="cats">${['All','Slots','Originals'].map((n,i)=>`<button class="pill ${i?'':'selected'}">${n}</button>`).join('')}</div><br>`);
+document.querySelectorAll('.cats .pill').forEach(b=>b.onclick=()=>{document.querySelectorAll('.cats .pill').forEach(e=>e.classList.toggle('selected',e===b));grid.querySelectorAll('.game-card').forEach(c=>{const s=slots.some(k=>c.getAttribute('onclick').includes(`'${k}'`));c.style.display=b.textContent==='All'||(b.textContent==='Slots')===s?'':'none'})});
+document.querySelector('.section-head span').textContent=grid.children.length+' games · demo mode';
+})();
+</script>
+</body></html>
