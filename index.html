@@ -197,20 +197,20 @@ function runJackal(g){let grid=Array.from({length:5},()=>Array.from({length:3},(
  LINES.forEach(l=>{let line=l.map((r,c)=>grid[c][r]),base=line.find(s=>s!==5)??4,n=0,m=1;while(n<5&&(line[n]===base||line[n]===5)){m*=mul[n+','+l[n]]||1;n++}if(n>=3)p+=g.pay[base]*[1,4,15][n-3]/10*m});
  return {frames:[{grid,hit:[],txt,note:''}],mult:p*g.k}}
 Object.assign(SL,{
- sun:{name:'Sunstone Vault',icon:'☀️',tag:'Gold tiles + coins',cols:6,rows:5,sy:['🏺','🪲','🐫','🐈','👑','☀️'],w:[24,22,19,17,14,4],pay:[.2,.3,.4,.6,1],run:runSun,k:0.2998,info:'Clusters of 5+ turn tiles gold. A ☀️ left on screen reveals coins on them.'},
- jackal:{name:"Jackal's Scales",icon:'⚖️',tag:'Multiplier wilds',cols:5,rows:3,sy:['🪶','📜','🗡️','🐊','⚖️','𓂀'],w:[28,24,18,14,10,5],pay:[1,2,3,6,12],run:runJackal,k:0.2673,info:'10 lines. 𓂀 is wild and its multipliers stack along a line.'}});
+ sun:{name:'Sunstone Vault',icon:'☀️',tag:'Gold tiles + coins',cols:6,rows:5,sy:['🏺','🪲','🐫','🐈','👑','☀️'],w:[24,22,19,17,14,4],pay:[.2,.3,.4,.6,1],run:runSun,k:0.2998,info:'Clusters of 5+ turn tiles gold. A SUN left on screen reveals coins on them.'},
+ jackal:{name:"Jackal's Scales",icon:'⚖️',tag:'Multiplier wilds',cols:5,rows:3,sy:['🪶','📜','🗡️','🐊','⚖️','𓂀'],w:[28,24,18,14,10,5],pay:[1,2,3,6,12],run:runJackal,k:0.2673,info:'10 lines. The eye is wild and its multipliers stack along a line.'}});
 if(typeof window!=='undefined'){
 let busy=false,slot=null;
 const css=document.createElement('style');css.textContent='.sgrid{display:grid;gap:5px;margin:14px 0}.sgrid div{aspect-ratio:1;border-radius:9px;background:#202d23;display:grid;place-items:center;font-size:clamp(22px,7vw,40px)}.sgrid .gold{background:#8a6a12;font-weight:900}.sgrid .hit{background:#1b7a33;box-shadow:0 0 10px #00e701}#cv{width:100%;background:#0a100c;border-radius:13px;margin:12px 0}';document.head.append(css);
 document.querySelector('.games').insertAdjacentHTML('afterbegin',Object.entries(SL).map(([k,g])=>`<button class="game-card" onclick="openGame('${k}')"><div class="game-icon">${g.icon}</div><strong>${g.name}</strong><small>${g.tag}</small></button>`).join(''));
 document.querySelector('.section-head span').textContent=document.querySelectorAll('.game-card').length+' games · demo mode';
-const draw=(g,f)=>{$('sg').innerHTML=Array.from({length:g.rows},(_,r)=>f.grid.map((c,i)=>{let k=i+','+r;return `<div class="${f.hit.includes(c[r])?'hit':''} ${f.gold?.includes(k)?'gold':''}">${f.txt?.[k]??g.sy[c[r]]}</div>`}).join('')).join('')};
+const draw=(g,f)=>{$('sg').innerHTML=Array.from({length:g.rows},(_,r)=>f.grid.map((c,i)=>{let k=i+','+r;return `<div style="animation-delay:${i*60}ms" class="${f.hit.includes(c[r])?'hit':''} ${f.gold?.includes(k)?'gold':''}">${cell(g.sy[c[r]],f.txt?.[k])}</div>`}).join('')).join('')};
 const base=renderGame;
 renderGame=function(){
  const g=SL[game];
  if(!g){base();if(game==='crash'){$('crashDisplay').insertAdjacentHTML('beforebegin','<canvas id="cv" width="600" height="300"></canvas>');if(crashRound&&!crashRound.done){$('launch').disabled=true;$('cashout').disabled=false}}return}
  slot=game;$('gameTitle').textContent=g.name;
- $('gameBody').innerHTML=`<div class="playbox"><div class="sgrid" id="sg" style="grid-template-columns:repeat(${g.cols},1fr)"></div>${betUI()}<button class="btn" id="sp" style="width:100%;margin-top:12px" onclick="spinNew()">SPIN</button><div id="result" class="result">${g.info?g.info:g.cols===6?'10+ matching anywhere pays. Winners tumble, multiplier rises.':'Match 3+ from the left on 10 lines. '+g.sy[5]+' is wild.'+(g.free?' 3+ anywhere gives free spins.':'')}</div></div>`;
+ $('gameBody').innerHTML=`<div class="playbox"><div class="sgrid" id="sg" style="grid-template-columns:repeat(${g.cols},1fr)"></div>${betUI()}<button class="btn" id="sp" style="width:100%;margin-top:12px" onclick="spinNew()">SPIN</button><div id="result" class="result">${g.info?g.info:g.cols===6?'10+ matching anywhere pays. Winners tumble, multiplier rises.':'Match 3+ from the left on 10 lines. '+(g.free?'The sun':'The trident')+' is wild.'+(g.free?' 3+ anywhere gives free spins.':'')}</div></div>`;
  draw(g,{grid:Array.from({length:g.cols},()=>Array.from({length:g.rows},()=>pick(g))),hit:[]});
  $('sp').disabled=busy};
 window.spinNew=async function(){
@@ -263,6 +263,58 @@ const slots=['comet','tomb','reef','sun','jackal','slots'];
 grid.insertAdjacentHTML('beforebegin',`<div class="cats">${['All','Slots','Originals'].map((n,i)=>`<button class="pill ${i?'':'selected'}">${n}</button>`).join('')}</div><br>`);
 document.querySelectorAll('.cats .pill').forEach(b=>b.onclick=()=>{document.querySelectorAll('.cats .pill').forEach(e=>e.classList.toggle('selected',e===b));grid.querySelectorAll('.game-card').forEach(c=>{const s=slots.some(k=>c.getAttribute('onclick').includes(`'${k}'`));c.style.display=b.textContent==='All'||(b.textContent==='Slots')===s?'':'none'})});
 document.querySelector('.section-head span').textContent=grid.children.length+' games · demo mode';
+})();
+</script>
+<style>
+.sgrid{padding:8px;border:3px solid #ffcf5c;border-radius:16px;background:#0c0420;box-shadow:0 0 18px #ff3ea588,inset 0 0 24px #000}
+.sgrid div,.reel{background:linear-gradient(#2d1660,#14072f)!important;overflow:hidden;font-size:15px}
+.sgrid .hit{background:#0e7c8c!important}.sgrid .gold{background:linear-gradient(#ffd45a,#8a5a08)!important}
+.sym{width:92%;height:92%;filter:drop-shadow(0 3px 2px #0009)}
+.sgrid div>*,.reel>*{animation:drop .32s cubic-bezier(.3,1.4,.6,1) backwards;animation-delay:inherit}
+@keyframes drop{from{transform:translateY(-130%)}}
+</style>
+<svg width="0" height="0" style="position:absolute"><defs></defs></svg>
+<script>
+(()=>{
+const C={r:['#ff8a9b','#c4002f'],o:['#ffd08a','#e8590c'],y:['#fff6a8','#e0a100'],g:['#a8ffb0','#0a8f3c'],b:['#a6ecff','#0a63c9'],p:['#e3b5ff','#7118c4'],k:['#ffb3e1','#d6247f']};
+document.querySelector('defs').innerHTML=Object.entries(C).map(([n,[a,b]])=>`<linearGradient id="g${n}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('');
+const P=(c,d)=>`<path fill="url(#g${c})" stroke="#fff8" stroke-width="2" d="${d}"/>`,O=(c,x,y,r)=>`<circle fill="url(#g${c})" stroke="#fff8" stroke-width="2" cx="${x}" cy="${y}" r="${r}"/>`,
+L=(c,d,w=9)=>`<path fill="none" stroke="url(#g${c})" stroke-width="${w}" stroke-linecap="round" d="${d}"/>`,T=(t,y,s,f='#fff')=>`<text x="50" y="${y}" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="${s}" fill="${f}" stroke="#2a0840" stroke-width="3" paint-order="stroke">${t}</text>`,
+R=(t,c)=>T(t,77,t.length>1?58:74,`url(#g${c})`),star='M50 6L62 37L95 39L69 60L78 92L50 74L22 92L31 60L5 39L38 37Z';
+const A={
+'🍬':P('k','M28 50L6 30V70ZM72 50L94 30V70Z')+O('r',50,50,26)+L('k','M38 40Q60 45 62 62',6),
+'🍭':L('p','M50 60V94',7)+O('k',50,38,32)+L('y','M50 38q10 0 6 10q-12 8-19-6q-2-20 18-20q22 4 17 27',6),
+'🍩':O('o',50,50,40)+L('k','M50 22a28 28 0 1 1-.1 0',18)+O('p',50,50,11),
+'🍇':[[35,35],[55,32],[72,40],[43,53],[63,56],[53,74]].map(([x,y])=>O('p',x,y,13)).join('')+L('g','M52 22Q55 8 70 8',6),
+'🍓':P('r','M50 94Q10 62 18 38Q30 20 50 32Q70 20 82 38Q90 62 50 94Z')+P('g','M50 34L28 20L45 22L50 8L55 22L72 20Z'),
+'🌠':P('y',star)+T('STAR',62,22),
+'🏺':P('o','M34 10H66V22L60 28Q86 45 74 74L62 90H38L26 74Q14 45 40 28L34 22Z')+L('b','M25 55H75',8),
+'🐍':L('g','M70 20Q30 8 34 34T66 56T40 82T16 76',13)+O('g',72,22,11)+O('r',76,20,3),
+'🦂':O('r',50,62,19)+L('r','M50 45Q50 12 74 14Q90 20 80 34M32 55L14 36M68 55L86 46M32 70L16 82M68 70L84 82',8),
+'👁️':P('b','M6 48Q50 8 94 48Q50 82 6 48Z')+O('y',50,46,16)+O('p',50,46,7)+L('b','M42 66L30 90M60 66Q68 90 84 82',7),
+'🌞':O('y',50,50,28)+L('o','M50 6V16M50 84V94M6 50H16M84 50H94M19 19L26 26M74 74L81 81M19 81L26 74M74 26L81 19',7)+T('WILD',58,22),
+'☀️':O('o',50,50,30)+L('y','M50 5V15M50 85V95M5 50H15M85 50H95M18 18L25 25M75 75L82 82M18 82L25 75M75 25L82 18',8)+T('SUN',58,22),
+'🪲':O('g',50,26,13)+P('b','M50 38C12 34 16 90 50 92C84 90 88 34 50 38Z')+L('y','M50 40V90M24 48L8 36M76 48L92 36M24 72L10 86M76 72L90 86',5),
+'👑':P('y','M10 30L30 52L50 14L70 52L90 30L82 80H18Z')+O('r',50,64,8)+O('b',30,68,5)+O('b',70,68,5),
+'🐠':P('o','M12 50Q40 14 70 50Q40 86 12 50ZM66 50L92 28V72Z')+O('b',30,44,5),
+'🐙':L('p','M34 55Q30 82 12 80M44 60Q46 90 30 92M56 60Q54 90 70 92M66 55Q70 82 88 80',10)+P('p','M22 52Q20 10 50 10Q80 10 78 52Q64 68 50 64Q36 68 22 52Z')+O('y',40,40,6)+O('y',60,40,6),
+'🦈':P('b','M12 78Q30 20 74 12Q62 40 84 78Z')+L('b','M8 84q14-10 28 0t28 0t28 0',7),
+'🔱':L('y','M50 20V94M22 16Q20 54 50 54Q80 54 78 16',10)+P('y','M50 4L60 22H40ZM22 6L32 22H14ZM78 6L86 22H68Z')+T('WILD',76,24),
+'🐊':R('A','g'),'⚖️':L('y','M50 14V86M18 28H82M30 88H70',7)+P('y','M4 56H36Q20 76 4 56ZM64 56H96Q80 76 64 56Z')+L('y','M18 28L6 56M18 28L34 56M82 28L66 56M82 28L94 56',3),
+'𓂀':P('p','M4 50Q50 6 96 50Q50 90 4 50Z')+O('y',50,48,17)+T('WILD',92,24),
+'🍒':L('g','M32 62Q40 25 72 12Q62 40 68 66',6)+O('r',30,70,20)+O('r',70,72,20),
+'🍋':P('y','M8 52Q24 14 66 24Q88 30 94 48Q78 86 36 76Q14 70 8 52Z'),
+'⭐':P('y',star),'🔔':P('y','M50 8C22 14 30 55 12 74H88C70 55 78 14 50 8Z')+O('o',50,82,10),
+'🍀':[[36,36],[64,36],[36,62],[64,62]].map(([x,y])=>O('g',x,y,17)).join('')+L('g','M52 60Q55 85 70 92',7),
+'💎':P('b','M26 16H74L94 40L50 90L6 40Z')+L('b','M6 40H94M26 16L50 90L74 16',3),
+'🪙':R('10','b'),'🐚':R('J','g'),'🦀':R('Q','r'),'🐫':R('Q','p'),'🐈':R('K','b'),'🪶':R('J','g'),'📜':R('Q','r'),'🗡️':R('K','b')};
+const svg=s=>`<svg class="sym" viewBox="0 0 100 100">${s}</svg>`;
+window.cell=(e,t)=>t?(t.includes('𓂀')?svg(A['𓂀']+T(t.slice(t.indexOf('×')),34,30)):svg(O('y',50,50,42)+T(t,60,28))):svg(A[e]);
+const reels=()=>['r1','r2','r3'].forEach(i=>{const el=$(i),e=el?.textContent;if(A[e])el.innerHTML=svg(A[e])});
+const sp=spinSlots;spinSlots=function(){const before=stats.plays;sp();if(stats.plays>before){reels();const el=$('result');el.innerHTML=el.innerHTML.replace(/^(🎉 )?.*?<br>/,'')}};
+const prev=renderGame;renderGame=function(){prev();if(game==='slots')reels()};
+const map={comet:'🌠',tomb:'👁️',reef:'🔱',sun:'👑',jackal:'⚖️',slots:'💎'};
+document.querySelectorAll('.game-card').forEach(c=>{const k=c.getAttribute('onclick').split("'")[1];if(map[k]){const i=c.querySelector('.game-icon');i.innerHTML=svg(A[map[k]]);i.style.cssText='height:64px'}});
 })();
 </script>
 </body></html>
